@@ -4,9 +4,9 @@
 
 报告里的 13 章由 `radar/report.py` 的 `SOURCES` 写死；每个源跑不跑，由 `config.json` 和每天那条调度命令里的 `--skip` 决定。
 
-## 一、报告里在跑的 13 个
+## 一、报告里在跑的 12 个
 
-每天（11 个）：
+每天（10 个）：
 
 | 报告章节 | 代码 | 数据来自 | 一次花费 |
 |---|---|---|---|
@@ -15,7 +15,6 @@
 | `# Product Hunt` | `feeds.producthunt` | Product Hunt GraphQL API 的 featured 发布（`PH_API_KEY`，没 key 退回 Atom feed） | 0（API 免费） |
 | `# App Store` | `feeds.appstore` | App Store 新上架（`app_genres`） | 0（苹果公开 RSS） |
 | `# TikTok 热搜` | `feeds.trending` | TikTok 热搜（`feeds.trending`） | 含在 $0.003 |
-| `# Reddit` | `feeds.reddit_asks` | r/SomebodyMakeThis、r/AppIdeas 的新帖 RSS（`feeds.reddit_subs`） | 0（普通 HTTP，中文解读约 $0.002） |
 | `# Google 新收录` | `feeds.google_new` | Figma 社区 / TAAFT（Chrome 商店那条已去掉，永远轮不到显示） | $0.019 |
 | `# TrustMRR 收入` | `revenue.products` | TrustMRR API | 0（免费 key） |
 | ~~`# 求助`~~ | `asks.asks` | 只在周一跑（每天跑要 $0.26，产出的词量又小） | 周一 $0.259 |
@@ -30,6 +29,8 @@
 | `# 上升搜索` | `feeds.rising` | Trends 上升搜索（按 `feeds.seeds`） | GoAnyAPI credits（8 种子 × 6） |
 | `# 收款链接`（全量） | `sellers.sellers` | 8 个平台 | $0.482 |
 | `# 建站作品`（全量） | `sellers.builders` | lovable / v0 / beehiiv | $0.166 |
+
+2026-11-22 关掉了 `feeds.reddit_asks`。Reddit 现在对未认证请求一律拒绝：浏览器 UA 403、bot UA 429，`.json`、`.rss`、`about.json` 全挡，镜像站被 Anubis 拦。报出来的「404」就是它给的答复。自建 app 也走不通——`reddit.com/prefs/apps` 提交后固定回 `Max clients have been reached`，社区里的结论是自助创建对很多账号已经关了，只能提申请等人工批。这个源本来产出也小（11-16 两条，其余 0 条），所以直接关掉，省下每天 45 秒的空等和一行重复报错。**注意：周一那趟「求助」（`asks.asks`，⑦）不受影响**，它读 Reddit 走的是 AIsa 的 social 接口，不碰 Reddit 自己的 API。
 
 **每天合计约 $0.25，周一约 $1.3。** 2026-11-21 为控成本做过一轮减法：求助改成只周一跑、收款链接每天只查一个平台、Google 新收录去掉 Chrome 那条路径（永远轮不到显示）。篇幅不压缩——主人不逐条看，靠每天一份解读来挑重点。 平时只查有产出的平台（2026-11-16 那周：gumroad、creem、paddle、waffo 和 v0、beehiiv 都是 0 条），周一再全量扫一遍兜底。
 
@@ -48,6 +49,7 @@
 | 源 | 代码 | 现在 | 开法 |
 |---|---|---|---|
 | Search Console | `gsc.gsc_new` | `gsc: {}`，空的 | 在 `gsc` 里配查询，配了才有 `# Search Console` 章节 |
+| Reddit 求助帖 | `feeds.reddit_asks` | 2026-11-22 起没启用（Reddit 封了未认证访问，见上面那段） | `feeds.enabled` 加 `"reddit_asks"`，并且要先拿到 Reddit OAuth 凭证，或者换别的源 |
 | Show HN | `feeds.show_hn` | 没启用 | `feeds.enabled` 加 `"hn"` |
 | OpenRouter | `feeds.openrouter` | 没启用 | 加 `"openrouter"` |
 | Civitai | `feeds.civitai` | 没启用 | 加 `"civitai"` |
