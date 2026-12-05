@@ -1695,6 +1695,18 @@ def test_feeds_take_a_snapshot_first_then_report_what_is_new(cfg, tmp_path, monk
     assert feeds.TOOLISH.search("AI换脸特效") and not feeds.TOOLISH.search("Chair")
 
 
+def test_feeds_let_a_link_listed_twice_take_one_place_off_the_cap(cfg, tmp_path, monkeypatch):
+    cfg["feeds"]["enabled"] = ["awesome"]
+    cfg["feeds"]["awesome"] = ["https://raw.example/README.md"]
+    cfg["feeds"]["max_per_feed"] = 2
+    readme = "- [Old](https://old.app) - one\n"
+    monkeypatch.setattr(feeds, "get", lambda url: readme.encode())
+    feeds.feeds(cfg, tmp_path, today=date(2026, 10, 14))          # the snapshot: Old is seen, nothing is news yet
+    readme += "- [Twin](https://twin.app) - two\n- [Twin](https://twin.app) - two\n- [Third](https://third.app) - three\n"
+    again = feeds.feeds(cfg, tmp_path, today=date(2026, 10, 15))
+    assert [x["url"] for x in again["new"]["awesome"]] == ["https://twin.app", "https://third.app"]
+
+
 def test_weekly_feeds_wait_for_their_day(cfg, tmp_path, monkeypatch):
     cfg["feeds"]["enabled"], cfg["feeds"]["weekly"], cfg["feeds"]["weekday"] = ["rising"], ["rising"], 0
     asked = []
