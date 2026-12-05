@@ -205,11 +205,11 @@ def annotate(rows: list[dict], setting: dict, use_model: bool = True) -> dict:
     if not use_model or not setting.get("enabled", True) or not model:
         by_rules(rows)
         return {"briefed": 0, "by_rules": len(rows), "skipped": True}
-    done, error = 0, ""
+    error = ""
     system = SYSTEM + "\nWrite `why` and `need` in " + ("Chinese." if i18n.lang() == "zh" else "English.")
     for start in range(0, len(rows), CHUNK):
         try:
-            done += _labelled(rows[start:start + CHUNK], model, system)
+            _labelled(rows[start:start + CHUNK], model, system)
         except aisa.AisaError as exc:
             error = str(exc)[:160]
             break
@@ -220,8 +220,11 @@ def annotate(rows: list[dict], setting: dict, use_model: bool = True) -> dict:
         if error:
             break
         try:
-            done += _labelled(left[start:start + CHUNK], model, system)
+            _labelled(left[start:start + CHUNK], model, system)
         except aisa.AisaError as exc:
             error = str(exc)[:160]
     by_rules(rows)                         # fills what the model did not answer, and keeps what it did
-    return {"briefed": done, "by_rules": len(rows) - done, **({"error": error} if error else {})}
+    # Counted from what the rows hold, not from what each call returned: an entry with a blank `why` is
+    # asked for again, so adding up the calls counted that row twice and could report a negative share.
+    rules = sum(1 for r in rows if not r.get("why"))
+    return {"briefed": len(rows) - rules, "by_rules": rules, **({"error": error} if error else {})}

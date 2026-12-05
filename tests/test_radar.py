@@ -2547,6 +2547,17 @@ def test_brief_takes_the_models_labels_and_the_rules_fill_the_rest(monkeypatch):
     assert out["briefed"] == 1
 
 
+def test_brief_counts_a_blank_why_as_a_rule_not_as_an_answer(monkeypatch):
+    # the model answered every row with an empty `why`, so each one is read again: adding up the calls
+    # counted the rows twice and the report said "rules filled -1"
+    monkeypatch.setattr(brief.aisa, "chat", lambda model, system, user, max_tokens=1500: json.dumps(
+        [{"i": i, "kind": "tool", "why": "", "use": "watch"} for i, _ in enumerate(json.loads(user))]))
+    rows = [{"term": "alpha"}, {"term": "beta"}, {"term": "gamma"}]
+    out = brief.annotate(rows, {"enabled": True, "model": "m"})
+    assert out["by_rules"] == 3 and out["briefed"] == 0
+    assert [r["why"] for r in rows] == ["", "", ""]
+
+
 def test_brief_calls_a_longstanding_tool_established(monkeypatch):
     monkeypatch.setattr(brief.aisa, "chat", lambda model, system, user, max_tokens=1500: json.dumps([
         {"i": 0, "kind": "tool", "why": "records the screen", "need": "", "use": "watch", "established": True},
