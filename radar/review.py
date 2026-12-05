@@ -165,7 +165,7 @@ def review(cfg: dict, conn: sqlite3.Connection, today: date | None = None) -> di
     checked = []
     for ids, term, first_seen, keys in plan:
         if not all(cid in data for cid in ids):
-            if (today - first_seen).days > after_days + 14:
+            if (today - first_seen).days > c["after_days"] + 14:
                 store.save_verdict(conn, term, "no_data", None, {}, today)
             continue   # stays due until the retry window expires
         per = {k: rose(settled(_series((data[cid].get("tasks") or [{}])[0]), today), first_seen) for cid, k in zip(ids, keys)}

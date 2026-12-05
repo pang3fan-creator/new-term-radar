@@ -431,6 +431,16 @@ def test_review_stores_the_verdict(cfg, tmp_path, monkeypatch):
     assert conn.execute("SELECT verdict, lead_days FROM leads").fetchone() == ("hit", 3)
 
 
+def test_review_writes_no_data_when_the_call_failed_past_its_retry_window(cfg, tmp_path, monkeypatch):
+    # a Trends call that never answered: the verdict is written once the window closes instead of raising
+    conn = store.connect(tmp_path)
+    store.record(conn, [_lead("kodivo", ["feed"])], date(2026, 9, 20))
+    monkeypatch.setattr(review.aisa, "call_all", lambda calls: ({}, 1200))
+    out = review.review(cfg, conn, date(2026, 12, 5))
+    assert out["checked"] == []
+    assert conn.execute("SELECT verdict FROM leads").fetchone() == ("no_data",)
+
+
 # --- the two commands ---------------------------------------------------------------------------
 
 def _write_config(tmp_path, **more):
