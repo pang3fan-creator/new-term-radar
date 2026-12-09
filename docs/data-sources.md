@@ -57,7 +57,9 @@
 | 抖音热搜 | `feeds.TRENDING["douyin"]` | 没启用 | `feeds.trending` 加 `"douyin"` |
 | TikTok 话题标签 | `feeds.TRENDING["tiktok_tags"]` | 没启用 | 加 `"tiktok_tags"` |
 | 27 个官方实验室 X 账号 | `x_accounts.labs` | 现在是空的 | 把 `config.example.json` 里那份填回 `labs`（Anthropic / OpenAI / DeepMind / Qwen / DeepSeek…） |
-| 另外 4 个站点 | `sitemaps` | 现在 8 个，示例 12 个 | 照 `config.example.json` 补 |
+| 另外 4 个站点 | `sitemaps` | 现在 7 个，示例 12 个 | 照 `config.example.json` 补 |
+
+2026-12-09 去掉了 openalternative。它新增的页面全是 `/alternatives/<已有产品>`（adobe-firefly、autocad、bonsai 这类十年老产品的替代页），不是新词，监控它拿不到「比搜索更早发现新词」这个价值；当天它一家新增 58 页，把 25 条的章节占满，挤掉了 fuzana 那 4 条真正的新词。它自己在 12-05 一次铺了 909 页、四天后退回 518 页，说明这条路它也在撤。
 
 ## 四、依赖别的信号才有内容（不用单独开）
 
