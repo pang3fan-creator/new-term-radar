@@ -147,6 +147,7 @@ T = {
     "src_newsite": ("New sites (registered in the last 90 days, already ranking)", "新站(近 90 天注册、已经有排名)"),
     "src_producthunt": ("Product Hunt", "Product Hunt"),
     "src_appstore": ("App Store", "App Store"),
+    "src_taaft": ("There's An AI For That, just released", "TAAFT 新上架"),
     "src_google_new": ("Google, new this week", "Google 新收录"),
     "src_tiktok": ("TikTok trending", "TikTok 热搜"),
     "src_reddit": ("Reddit", "Reddit"),

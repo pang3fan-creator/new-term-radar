@@ -4,9 +4,9 @@
 
 报告里的 13 章由 `radar/report.py` 的 `SOURCES` 写死；每个源跑不跑，由 `config.json` 和每天那条调度命令里的 `--skip` 决定。
 
-## 一、报告里在跑的 12 个
+## 一、报告里在跑的 13 个
 
-每天（10 个）：
+每天（11 个）：
 
 | 报告章节 | 代码 | 数据来自 | 一次花费 |
 |---|---|---|---|
@@ -15,7 +15,8 @@
 | `# Product Hunt` | `feeds.producthunt` | Product Hunt GraphQL API 的 featured 发布（`PH_API_KEY`，没 key 退回 Atom feed） | 0（API 免费） |
 | `# App Store` | `feeds.appstore` | App Store 新上架（`app_genres`） | 0（苹果公开 RSS） |
 | `# TikTok 热搜` | `feeds.trending` | TikTok 热搜（`feeds.trending`） | 含在 $0.003 |
-| `# Google 新收录` | `feeds.google_new` | Figma 社区 / TAAFT（Chrome 商店那条已去掉，永远轮不到显示） | $0.019 |
+| `# TAAFT 新上架` | `feeds.taaft` | There's An AI For That 自己的 just-released 列表（GoAnyAPI 直连，5 credits/天） | $0.005 |
+| `# Google 新收录` | `feeds.google_new` | Figma 社区（TAAFT 那条已由 `taaft` 取代，Chrome 商店那条永远轮不到显示） | $0.0095 |
 | `# TrustMRR 收入` | `revenue.products` | TrustMRR API | 0（免费 key） |
 | ~~`# 求助`~~ | `asks.asks` | 只在周一跑（每天跑要 $0.26，产出的词量又小） | 周一 $0.259 |
 | `# 收款链接` | `sellers.sellers` | 花钱挂链接的站（`sellers.daily_platforms`：dodo 一个平台） | $0.080 |
@@ -31,6 +32,8 @@
 | `# 建站作品`（全量） | `sellers.builders` | lovable / v0 / beehiiv | $0.166 |
 
 2026-11-22 关掉了 `feeds.reddit_asks`。Reddit 现在对未认证请求一律拒绝：浏览器 UA 403、bot UA 429，`.json`、`.rss`、`about.json` 全挡，镜像站被 Anubis 拦。报出来的「404」就是它给的答复。自建 app 也走不通——`reddit.com/prefs/apps` 提交后固定回 `Max clients have been reached`，社区里的结论是自助创建对很多账号已经关了，只能提申请等人工批。这个源本来产出也小（11-16 两条，其余 0 条），所以直接关掉，省下每天 45 秒的空等和一行重复报错。**注意：周一那趟「求助」（`asks.asks`，⑦）不受影响**，它读 Reddit 走的是 AIsa 的 social 接口，不碰 Reddit 自己的 API。
+
+2026-12-10 加了 `feeds.taaft`：直接读 TAAFT 自己的 just-released 列表（走 GoAnyAPI，5 credits/天），一次 243 条、其中 129 条是当天发布的，带分类和描述；同一时间把 `google_new` 里 `theresaaniforthat.com/ai/` 那条 `site:` 查询去掉，那条一周只捞 10 条、还要 $0.0095。净成本 +$0.005/天，产出从「一周 10 条」变成「一天上百条」。
 
 **每天合计约 $0.25，周一约 $1.3。** 2026-11-21 为控成本做过一轮减法：求助改成只周一跑、收款链接每天只查一个平台、Google 新收录去掉 Chrome 那条路径（永远轮不到显示）。篇幅不压缩——主人不逐条看，靠每天一份解读来挑重点。 平时只查有产出的平台（2026-11-16 那周：gumroad、creem、paddle、waffo 和 v0、beehiiv 都是 0 条），周一再全量扫一遍兜底。
 

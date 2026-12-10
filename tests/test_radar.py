@@ -1695,6 +1695,29 @@ def test_feeds_take_a_snapshot_first_then_report_what_is_new(cfg, tmp_path, monk
     assert feeds.TOOLISH.search("AI换脸特效") and not feeds.TOOLISH.search("Chair")
 
 
+def test_taaft_reads_the_directorys_own_list_with_its_category(monkeypatch):
+    # the directory answers bots with a Cloudflare challenge, so its own list is the only way in
+    monkeypatch.setattr(feeds.goanyapi, "key", lambda: "k")
+    monkeypatch.setattr(feeds.goanyapi, "taaft_just_released", lambda day="": ([{
+        "name": "Fold A Wish", "url": "https://theresanaiforthat.com/ai/fold-a-wish/", "category": "Christmas cards",
+        "about": "Make a wish card with AI", "released": "2026-12-10T00:00:00Z", "domain": "foldawish.com", "pricing": ""}], 5000))
+    items, cost = feeds.taaft({})
+    assert cost == 5000 and len(items) == 1
+    assert items[0]["key"] == "https://theresanaiforthat.com/ai/fold-a-wish/"
+    assert items[0]["name"] == "Fold A Wish" and items[0]["where"] == "Christmas cards"
+    assert items[0]["about"] == "Make a wish card with AI"
+
+
+def test_taaft_costs_nothing_without_a_goanyapi_key(monkeypatch):
+    monkeypatch.setattr(feeds.goanyapi, "key", lambda: "")
+    assert feeds.taaft({}) == ([], 0)
+
+
+def test_the_report_has_a_taaft_chapter():
+    assert "taaft" in report.SOURCES and report.SOURCE_KEY["taaft"] == "feed:taaft"
+    assert "taaft" in report.FEED_SOURCES and i18n.t("src_taaft")
+
+
 def test_feeds_let_a_link_listed_twice_take_one_place_off_the_cap(cfg, tmp_path, monkeypatch):
     cfg["feeds"]["enabled"] = ["awesome"]
     cfg["feeds"]["awesome"] = ["https://raw.example/README.md"]

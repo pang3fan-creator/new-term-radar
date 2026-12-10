@@ -56,8 +56,8 @@ class FeedError(aisa.AisaError):
 _SERP_DATE = re.compile(r"^\d+\s+(?:second|minute|hour|day|week|month|year)s?\s+ago\s+[—–-]\s*", re.I)
 NOTE = {"google_new": "note_feed_google_new"}      # a feed whose label does not fit the generic sentence
 LABEL = {"producthunt": "Product Hunt", "hn": "Show HN", "openrouter": "OpenRouter", "civitai": "Civitai", "appstore": "App Store",
-         "awesome": "awesome list", "google_new": "Google, new this week", "trending": "trending", "rising": "rising with",
-         "reddit_asks": "Reddit"}
+         "awesome": "awesome list", "taaft": "There's An AI For That", "google_new": "Google, new this week",
+         "trending": "trending", "rising": "rising with", "reddit_asks": "Reddit"}
 
 
 def get(url: str) -> bytes:
@@ -305,6 +305,19 @@ def _week_under(path: str) -> tuple[list[dict], int]:
              "fresh": True} for i in items], cost        # indexed in the last seven days
 
 
+def taaft(c: dict) -> tuple[list[dict], int]:
+    """There's An AI For That's own "just released" list, through GoAnyAPI (5 credits a day).
+
+    `google_new` finds those pages with a `site:` query because the directory answers bots with a Cloudflare
+    challenge; this feed is the list itself, with the category and the description written for each tool.
+    """
+    if not goanyapi.key():
+        return [], 0
+    rows, cost = goanyapi.taaft_just_released()
+    return [{"key": r["url"] or r["name"].lower(), "name": clean(r["name"], 80), "url": r["url"],
+             "about": clean(r["about"]), "where": r["category"], "fresh": recent(r["released"])} for r in rows], cost
+
+
 def google_new(c: dict) -> tuple[list[dict], int]:
     """Pages Google indexed in the last seven days under each path."""
     out, cost = [], 0
@@ -353,7 +366,7 @@ def rising(c: dict) -> tuple[list[dict], int]:
 
 
 FEEDS = {"producthunt": producthunt, "reddit_asks": reddit_asks, "hn": show_hn, "openrouter": openrouter,
-         "civitai": civitai, "appstore": appstore, "awesome": awesome, "google_new": google_new,
+         "civitai": civitai, "appstore": appstore, "awesome": awesome, "taaft": taaft, "google_new": google_new,
          "trending": trending, "rising": rising}
 
 

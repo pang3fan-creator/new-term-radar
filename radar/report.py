@@ -60,15 +60,16 @@ def to_record(cfg: dict, lead: list[dict]) -> list[dict]:
 # One chapter per source, in the order the README numbers them. Every chapter is written, empty
 # or not: a reader asking "what did TikTok say today" must not have to guess whether it was silent
 # or never read.
-SOURCES = ("x", "sitemap", "newsite", "producthunt", "appstore", "google_new",
+SOURCES = ("x", "sitemap", "newsite", "producthunt", "appstore", "taaft", "google_new",
            "tiktok", "reddit", "rising", "revenue", "ask", "seller", "builder")
 SOURCE_KEY = {"x": "x", "sitemap": "sitemap", "newsite": "newsite",
-              "producthunt": "feed:producthunt", "appstore": "feed:appstore", "google_new": "feed:google_new",
+              "producthunt": "feed:producthunt", "appstore": "feed:appstore", "taaft": "feed:taaft",
+              "google_new": "feed:google_new",
               "tiktok": "feed:trending:tiktok", "reddit": "feed:reddit_asks", "rising": "feed:rising",
               "revenue": "revenue", "ask": "ask", "seller": "seller", "builder": "builder"}
 BLOCK = {"x": "x", "sitemap": "sitemap", "newsite": "newsite", "revenue": "revenue", "ask": "ask",
          "seller": "seller", "builder": "builder"}
-FEED_SOURCES = {"producthunt", "appstore", "google_new", "rising", "tiktok", "reddit"}
+FEED_SOURCES = {"producthunt", "appstore", "taaft", "google_new", "rising", "tiktok", "reddit"}
 TOP_SHOWN = 5
 
 
@@ -165,7 +166,7 @@ def _rows(source: str, b: dict[str, dict], by_term: dict[str, dict],
             fallback = (t("why_trending") if name == "trending" else t("why_rising", seed=place) if name == "rising"
                         else t("why_google") if name == "google_new" else "")
             out.append((i["name"], _what(r) or _clip(about, 60) or fallback,
-                        place if name == "google_new" else "", r))
+                        place if name in ("google_new", "taaft") else "", r))   # the path, the directory's category
     elif source == "sitemap":
         for term in b.get("sitemap", {}).get("terms") or []:
             r = _match(term["term"], by_term)
